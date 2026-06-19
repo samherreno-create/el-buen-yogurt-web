@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prueba Supabase</title>
+    <style>
+        body { font-family: Arial; padding: 30px; background: #f5f5f5; }
+        .success { color: green; }
+        .error { color: red; }
+        pre { background: white; padding: 15px; border-radius: 8px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Probando conexión a Supabase</h1>
+    <div id="resultado">Cargando...</div>
+
+    <script>
+        // ==========================================
+        //  TUS CLAVES DE SUPABASE
+        // ==========================================
+        const SUPABASE_URL = 'https://rrwqhqqvobssejtljdxx.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJyd3FocXF2b2Jzc2VqdGxqZHh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MDc0NzcsImV4cCI6MjA5NzM4MzQ3N30.AkdwT8hF57MovxMKwiYu2ShHCL6HnIRxrC2a_Yr17KY';
+
+        const resultado = document.getElementById('resultado');
+
+        async function probarConexion() {
+            try {
+                resultado.innerHTML = '🔄 Conectando a Supabase...';
+
+                // Probar productos
+                const response = await fetch(`${SUPABASE_URL}/rest/v1/productos?select=*`, {
+                    headers: { 'apikey': SUPABASE_ANON_KEY }
+                });
+
+                const status = response.status;
+                const data = await response.json();
+
+                if (status === 200) {
+                    resultado.innerHTML = `
+                        <h2 class="success">✅ ¡Conexión exitosa!</h2>
+                        <p><strong>Status:</strong> ${status}</p>
+                        <p><strong>📦 Productos encontrados:</strong> ${data.length}</p>
+                        <br>
+                        <details>
+                            <summary>📋 Ver productos</summary>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </details>
+                        <br>
+                        <p>💡 Si ves los productos, tu página <strong>ya debería funcionar</strong>.</p>
+                        <p>🔥 Actualiza tu <strong>index.html</strong> con Ctrl+F5</p>
+                    `;
+                } else {
+                    resultado.innerHTML = `
+                        <h2 class="error">❌ Error de conexión</h2>
+                        <p><strong>Status:</strong> ${status}</p>
+                        <p><strong>Mensaje:</strong> ${JSON.stringify(data)}</p>
+                    `;
+                }
+            } catch (error) {
+                resultado.innerHTML = `
+                    <h2 class="error">❌ Error de red</h2>
+                    <p><strong>Mensaje:</strong> ${error.message}</p>
+                `;
+                console.error('Error:', error);
+            }
+        }
+
+        probarConexion();
+    </script>
+</body>
+</html>
